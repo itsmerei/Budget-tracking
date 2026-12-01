@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f6ef">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="Track your income, spending, and monthly budget with Ledger.">
+  <title>Ledger — Personal budget tracker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23164c3d'/%3E%3Cpath d='M11 26V14h6v12zm9 0V10h6v16zm9 0v-8h3v8z' fill='%23c7f697'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <aside class="rail">
+    <a class="brand" href="#overview"><span class="mark" data-icon="logo"></span>Ledger<span class="brand-period">.</span></a>
+    <div class="nav-label">WORKSPACE</div>
+    <nav aria-label="Main navigation">
+      <a href="#overview" data-page="overview"><span data-icon="grid"></span>Overview</a>
+      <a href="#history" data-page="history"><span data-icon="list"></span>History</a>
+      <a href="#budget" data-page="budget"><span data-icon="target"></span>Budget</a>
+      <a href="#accounts" data-page="accounts"><span data-icon="wallet"></span>Accounts</a>
+    </nav>
+    <div class="private"><span data-icon="lock"></span><div><strong>On-device storage</strong><small>Saved in this browser</small></div></div>
+  </aside>
+  <main id="main">
+    <header class="intro">
+      <div><div class="eyebrow"><span class="dot"></span> PERSONAL FINANCE <span class="currency">PHP</span></div><h1 id="title">Overview</h1><p id="subtitle">A clear view of where your money goes.</p></div>
+      <button class="primary" id="add"><span data-icon="plus"></span>Add transaction</button>
+    </header>
+    <form id="report-filters" class="report-controls">
+      <label class="report-field">Period<select id="period-mode"><option value="month">Calendar month</option><option value="range">Date range</option></select></label>
+      <label class="report-field">Account or person<select id="report-account"></select></label>
+      <div class="period" id="month-period">
+        <label for="month">Reporting month</label>
+        <div class="month-control"><button type="button" id="previous" aria-label="Previous month" data-icon="left"></button><input type="month" id="month" aria-label="Reporting month"><button type="button" id="next" aria-label="Next month" data-icon="right"></button></div>
+      </div>
+      <label class="range-field" hidden>From<input id="range-start" type="date" min="1900-01-01" max="9999-12-31" required disabled></label>
+      <label class="range-field" hidden>Through<input id="range-end" type="date" min="1900-01-01" max="9999-12-31" required disabled></label>
+      <button id="apply-range" class="secondary" hidden>Apply range</button>
+      <p id="report-caption" aria-live="polite"></p>
+    </form>
+    <section id="overview" aria-label="Balance and spending overview">
+      <div class="summary">
+        <div class="balance">
+          <svg class="contours" viewBox="0 0 420 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><path id="wave" d="M120 256C82 166 183 171 200 109S212 23 282 36s78 76 152 24"/></defs><g fill="none" stroke="#c5f39d" stroke-opacity=".28"><use href="#wave"/><use href="#wave" transform="translate(12 -12)"/><use href="#wave" transform="translate(24 -24)"/><use href="#wave" transform="translate(36 -36)"/><use href="#wave" transform="translate(48 -48)"/><use href="#wave" transform="translate(60 -60)"/><use href="#wave" transform="translate(72 -72)"/><use href="#wave" transform="translate(84 -84)"/><use href="#wave" transform="translate(96 -96)"/><use href="#wave" transform="translate(108 -108)"/><use href="#wave" transform="translate(120 -120)"/><use href="#wave" transform="translate(-12 12)"/><use href="#wave" transform="translate(-24 24)"/><use href="#wave" transform="translate(-36 36)"/><use href="#wave" transform="translate(-48 48)"/></g></svg>
+          <span class="balance-label"><span class="tile" data-icon="wallet"></span> Closing balance</span><strong id="net"></strong>
+          <div class="balance-detail">
+            <div><span>Carried forward</span><b id="opening"></b></div>
+            <div><span>Net cash flow</span><b id="monthly-net"></b></div>
+            <div id="adjustment-line" hidden><span id="adjustment-label"></span><b id="adjustment"></b></div>
+          </div>
+        </div>
+        <div class="stat"><span class="tile green" data-icon="downleft"></span><span>Income</span><strong id="income"></strong><small id="income-caption"></small></div>
+        <div class="stat"><span class="tile orange" data-icon="upright"></span><span>Expenses</span><strong id="expense"></strong><small id="expense-caption"></small></div>
+      </div>
+      <div class="insights">
+        <section class="panel"><div class="panel-head"><div class="panel-title"><span class="tile green" data-icon="logo"></span><div><h2>Spending activity</h2><p id="chart-caption"></p></div></div></div><div id="chart" class="chart"></div></section>
+        <section class="panel"><div class="panel-head"><div class="panel-title"><span class="tile green" data-icon="target"></span><div><h2>Monthly budget</h2><p id="budget-caption"></p></div></div></div><div id="budget-summary"></div><a class="text-link" href="#budget">Manage budget <span data-icon="right"></span></a></section>
+      </div>
+      <div class="insights">
+        <section class="panel"><div class="panel-head"><div class="panel-title"><span class="tile green" data-icon="wallet"></span><div><h2>Where your money is</h2><p id="account-caption"></p></div></div><a class="text-link" href="#accounts">Manage</a></div><div id="overview-accounts"></div></section>
+        <section class="panel"><div class="panel-head"><div class="panel-title"><span class="tile orange" data-icon="bag"></span><div><h2>Top spending categories</h2><p>Expenses in this view</p></div></div></div><div id="spending-categories"></div></section>
+      </div>
+    </section>
+    <section id="transactions" class="panel">
+      <div class="panel-head"><div class="panel-title"><span class="tile green" data-icon="list"></span><div><h2 id="list-title">Recent transactions</h2><p id="list-description">Your latest activity this month</p></div></div><a class="text-link" id="view-all" href="#history">View history <span data-icon="right"></span></a></div>
+      <div class="filters" id="filters" hidden><input type="search" id="search" aria-label="Search transactions" placeholder="Search transactions"><select id="filter-type" aria-label="Filter by transaction type"><option value="">All types</option><option value="expense">Expenses</option><option value="income">Income</option><option value="transfer">Transfers</option><option value="opening">Starting balances</option></select><select id="filter-category" aria-label="Filter by category"></select></div>
+      <div id="rows"></div>
+    </section>
+    <section id="budget" class="panel" hidden>
+      <div class="panel-head"><div><h2>Spending limit</h2><p>Set a separate budget for each month.</p></div><span class="tile green" data-icon="target"></span></div>
+      <div id="budget-details"></div>
+      <form id="budget-form" class="budget-form"><label for="limit">Monthly budget (PHP)</label><div><input id="limit" type="number" min="0.01" max="999999999" step="0.01" required placeholder="0.00"><button class="primary">Save budget</button></div></form>
+      <section class="budget-section">
+        <h2>Category limits</h2><p>Set spending limits for individual categories this month.</p>
+        <form id="category-budget-form" class="inline-form">
+          <label>Category<select id="limit-category"></select></label>
+          <label>Limit (PHP)<input id="category-limit" type="number" min="0.01" max="999999999" step="0.01" required placeholder="0.00"></label>
+          <button class="primary">Save limit</button>
+        </form>
+        <div id="category-budgets"></div>
+      </section>
+      <section class="budget-section">
+        <h2>Custom categories</h2><p>New categories are available when you log a transaction.</p>
+        <form id="category-form" class="inline-form">
+          <label>Type<select id="category-type"><option value="expense">Expense</option><option value="income">Income</option></select></label>
+          <label>Name<input id="category-name" required maxlength="32" placeholder="e.g. School"></label>
+          <button class="primary">Add category</button>
+        </form>
+        <p id="custom-categories"></p>
+      </section>
+    </section>
+    <section id="accounts" class="panel" hidden>
+      <div class="panel-head"><div><h2>Accounts and people</h2><p>See who holds your money and record transfers between them.</p></div><button id="add-transfer" class="secondary">Transfer</button></div>
+      <div id="account-list"></div>
+      <form id="account-form" class="inline-form">
+        <label>Name<input id="account-name" required maxlength="40" placeholder="e.g. Savings or Maria"></label>
+        <label>Type<select id="account-kind"><option value="account">Bank or wallet</option><option value="cash">Cash</option><option value="person">Person holding money</option></select></label>
+        <button id="save-account" class="primary">Add account</button><button id="cancel-account" type="button" class="secondary" hidden>Cancel edit</button>
+      </form>
+      <p>Use <strong>Starting balance</strong> when adding a transaction to record money you already have. Use <strong>Transfer</strong> to move money you’ve already recorded.</p>
+    </section>
+    <footer>
+      <span>Ledger / Personal budget tracker</span>
+      <div class="backup-actions">
+        <button id="export-backup" type="button">Export backup</button>
+        <button id="restore-backup" type="button">Restore backup</button>
+        <input id="backup-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <span id="demo">Example data <button id="clear-demo">Clear examples</button></span>
+    </footer>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="entry-form">
+      <div class="panel-head"><h2 id="editor-title">Add transaction</h2><button type="button" id="close-editor" class="icon-button" aria-label="Close" data-icon="close"></button></div>
+      <div class="form-grid">
+        <label>Type<select name="type"><option value="expense">Expense</option><option value="income">Income</option><option value="transfer">Transfer</option><option value="opening">Starting balance</option></select></label>
+        <label>Amount (PHP)<input name="amount" type="number" min="0.01" max="999999999" step="0.01" inputmode="decimal" required placeholder="0.00"></label>
+        <label class="wide">Description<input name="description" required maxlength="80" placeholder="e.g. Weekly groceries"></label>
+        <label><span id="entry-account-label">Account or person</span><select name="account" required></select></label>
+        <label id="entry-destination" hidden>To<select name="destination" required disabled></select></label>
+        <label id="entry-category">Category<select name="category"></select></label>
+        <label>Date<input name="date" type="date" required min="1900-01-01" max="9999-12-31"></label>
+      </div>
+      <div class="dialog-actions"><button type="button" id="delete-entry" class="danger" hidden>Delete</button><button type="button" id="duplicate-entry" class="secondary" hidden>Duplicate</button><button class="primary">Save transaction</button><button type="submit" id="add-another" class="secondary">Add another transaction</button></div>
+      <p id="form-error" class="error" role="alert" hidden></p>
+      <p id="form-status" class="positive" role="status"></p>
+    </form>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+  <div id="undo-banner" hidden><span role="status">Transaction deleted.</span><button type="button" id="undo-delete">Undo</button><button type="button" id="dismiss-undo">Dismiss</button></div>
+</body>
+</html>
